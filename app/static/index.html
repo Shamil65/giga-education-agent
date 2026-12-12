@@ -1,0 +1,536 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Агент образовательных программ</title>
+<style>
+/* Интерфейс методиста по целевому сценарию кейса: запрос → уточнение → граф ✋ → каркас ✋ → комплект → самопроверка →
+   точечные правки → выгрузка. Слева — дорожная карта сценария, в центре — шаг на реальных данных агента,
+   справа — «под капотом»: кто работает (код / модель / база / поиск / методист) и живой журнал. API: /api/s/* */
+:root{
+  --bg:#f2f5f6; --panel:#ffffff; --ink:#0f1f24; --muted:#58696f; --line:#d9e1e4; --soft:#e9eff1;
+  --accent:#0d6e6a; --accent-ink:#ffffff; --accent-soft:#dff0ee;
+  --llm:#6d4bd1; --llm-soft:#ece7fb; --code:#0d6e6a; --kb:#2563a8; --kb-soft:#e3edf8; --web:#b0570b; --web-soft:#fbeedd;
+  --ok:#1b7a43; --ok-soft:#e1f2e7; --warn:#a35a00; --warn-soft:#fcefd9; --bad:#b3261e; --bad-soft:#fbe4e2;
+  --f-ui:"Onest",system-ui,-apple-system,"Segoe UI",sans-serif; --f-mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0c1416; --panel:#132024; --ink:#e4eef0; --muted:#94a9ae; --line:#24363b; --soft:#18292d;
+  --accent:#4fd1c5; --accent-ink:#06201e; --accent-soft:#163633;
+  --llm:#b39dff; --llm-soft:#261d43; --code:#4fd1c5; --kb:#7fb2ef; --kb-soft:#152a42; --web:#f2a65a; --web-soft:#3a2810;
+  --ok:#5fd394; --ok-soft:#13301f; --warn:#f2b45a; --warn-soft:#3a2a10; --bad:#ff8a80; --bad-soft:#3b1916; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0c1416; --panel:#132024; --ink:#e4eef0; --muted:#94a9ae; --line:#24363b; --soft:#18292d;
+  --accent:#4fd1c5; --accent-ink:#06201e; --accent-soft:#163633;
+  --llm:#b39dff; --llm-soft:#261d43; --code:#4fd1c5; --kb:#7fb2ef; --kb-soft:#152a42; --web:#f2a65a; --web-soft:#3a2810;
+  --ok:#5fd394; --ok-soft:#13301f; --warn:#f2b45a; --warn-soft:#3a2a10; --bad:#ff8a80; --bad-soft:#3b1916; color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 var(--f-ui);padding:0 16px 40px}
+.top{position:sticky;top:0;z-index:5;background:var(--panel);border-bottom:1px solid var(--line);margin:0 -16px;padding:10px 16px 0}
+.topin{max-width:1360px;margin:0 auto;display:flex;flex-wrap:wrap;gap:6px 18px;align-items:end;justify-content:space-between}
+.brand{display:grid;padding-bottom:8px}
+.brand b{font-size:17px}
+.brand span{font-size:12px;color:var(--muted)}
+.tabs{display:flex;gap:2px;overflow-x:auto;align-items:end}
+.tab{all:unset;cursor:pointer;padding:9px 14px;font-weight:600;font-size:14px;color:var(--muted);border-bottom:3px solid transparent;white-space:nowrap}
+.tab[aria-selected="true"]{color:var(--ink);border-color:var(--accent)}
+.tab:focus-visible{outline:2px solid var(--accent)}
+.theme{all:unset;cursor:pointer;padding:6px 10px;margin:0 0 6px 6px;border:1px solid var(--line);border-radius:8px;font-size:13px}
+.page{max-width:1360px;margin:18px auto 0}
+.work{display:grid;grid-template-columns:240px minmax(0,1fr) 310px;gap:16px;align-items:start}
+@media (max-width:1180px){.work{grid-template-columns:220px minmax(0,1fr)}.hood{grid-column:1/-1}}
+@media (max-width:780px){.work{grid-template-columns:1fr}}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;min-width:0}
+.road{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.road h3,.hood h3{font-size:12px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;margin:0 0 6px}
+.rstep{all:unset;cursor:pointer;display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:start;padding:8px;border-radius:8px;width:100%;box-sizing:border-box}
+.rstep[disabled]{cursor:default;opacity:.5}
+.rstep:focus-visible{outline:2px solid var(--accent)}
+.rstep.cur{background:var(--accent-soft)}
+.num{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:600 12px var(--f-mono);border:2px solid var(--line);background:var(--panel)}
+.done .num{background:var(--ok);border-color:var(--ok);color:var(--panel)}
+.run .num{border-color:var(--llm);color:var(--llm);animation:pulse 1.2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 5px var(--llm-soft)}}
+.cur .num{border-color:var(--accent);color:var(--accent)}
+.done.cur .num{color:var(--panel);box-shadow:0 0 0 3px var(--accent-soft)}
+.rstep b{display:block;font-size:14px;line-height:1.3}
+.rstep small{color:var(--muted);font-size:12px}
+.hand{font-size:11px;margin-left:4px}
+.side-foot{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line);display:grid;gap:6px;font-size:12px;color:var(--muted)}
+.stephead{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:baseline;justify-content:space-between;margin-bottom:12px}
+.stephead h2{margin:0;font-size:22px;text-wrap:balance}
+.k{font:600 12px var(--f-mono);color:var(--muted)}
+.stack{display:grid;gap:14px}
+h4{margin:6px 0 0;font-size:14px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+label.f{display:grid;gap:6px;font-weight:600;font-size:14px}
+textarea,input[type=text],select{font:15px/1.5 var(--f-ui);color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 12px;width:100%}
+textarea{min-height:130px;resize:vertical}
+textarea:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+input.inl{padding:4px 8px;border-radius:7px;font-size:13.5px}
+.drop{border:1.5px dashed var(--line);border-radius:10px;padding:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;color:var(--muted);font-size:13px;cursor:pointer}
+.drop.over{border-color:var(--accent);background:var(--accent-soft)}
+.fchip{background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:12px;color:var(--ink);display:inline-flex;gap:6px;align-items:center}
+.fchip button{all:unset;cursor:pointer;color:var(--muted);font-weight:700}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.btn{font:600 14px var(--f-ui);padding:9px 16px;border-radius:9px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-block}
+.btn.sm{padding:5px 10px;font-size:13px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.gate{background:var(--llm);border-color:var(--llm);color:var(--panel)}
+.btn[disabled]{opacity:.5;cursor:default}
+.btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.callout{border-radius:10px;padding:10px 12px;font-size:14px;border:1px solid}
+.callout.warn{background:var(--warn-soft);border-color:var(--warn)}
+.callout.bad{background:var(--bad-soft);border-color:var(--bad)}
+.callout.gate{background:var(--llm-soft);border-color:var(--llm)}
+.callout.ok{background:var(--ok-soft);border-color:var(--ok)}
+.qa{display:grid;gap:12px}
+.qa label{display:grid;gap:6px;font-size:14px}
+.facts{display:flex;flex-wrap:wrap;gap:6px}
+.fact{font-size:12px;padding:4px 10px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-weight:600}
+.fact.miss{background:var(--warn-soft);color:var(--warn)}
+.fact.llm{background:var(--llm-soft);color:var(--llm)}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13.5px;font-variant-numeric:tabular-nums}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+td.n,th.n{text-align:right;font-family:var(--f-mono);white-space:nowrap}
+tr.mrow td{font-weight:700;background:var(--soft)}
+tr.tot td{font-weight:700;border-top:2px solid var(--ink)}
+.gwrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--bg)}
+.node rect{fill:var(--panel);stroke:var(--accent);stroke-width:1.5}
+.node.tool rect{stroke:var(--web)} .node.skill rect{stroke:var(--llm)}
+.node text{font:500 12px var(--f-ui);fill:var(--ink)}
+.edge{fill:none;stroke:var(--muted);stroke-width:1.3;opacity:.55}
+.lvl{font:500 11px var(--f-mono);fill:var(--muted)}
+.nodes{display:flex;flex-wrap:wrap;gap:6px}
+.log{display:grid;gap:6px;max-height:420px;overflow:auto}
+.pline{display:grid;grid-template-columns:54px 70px 1fr;gap:8px;font-size:13px;align-items:baseline}
+@keyframes in{from{opacity:0;transform:translateY(4px)}}
+.pline span:last-child{overflow-wrap:anywhere}
+.pline time{font:12px var(--f-mono);color:var(--muted)}
+.who{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:2px 6px;border-radius:5px;justify-self:start}
+.w-llm{background:var(--llm-soft);color:var(--llm)} .w-code{background:var(--accent-soft);color:var(--code)} .w-kb{background:var(--kb-soft);color:var(--kb)} .w-web{background:var(--web-soft);color:var(--web)}
+.checks{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.checks li{display:grid;grid-template-columns:22px 1fr;gap:6px;font-size:14px}
+.s{font-weight:800} .s.ok{color:var(--ok)} .s.warn{color:var(--warn)} .s.bad{color:var(--bad)}
+.issues{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-size:13px}
+.issues li{display:grid;grid-template-columns:auto 1fr;gap:8px}
+.lv{font:600 11px var(--f-mono);padding:1px 6px;border-radius:5px;align-self:start}
+.lv.e{background:var(--bad-soft);color:var(--bad)} .lv.w{background:var(--warn-soft);color:var(--warn)} .lv.i{background:var(--soft);color:var(--muted)}
+details{border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--panel)}
+details>summary{cursor:pointer;font-weight:600;font-size:14px}
+details[open]>summary{margin-bottom:8px}
+.topic{display:grid;gap:6px;font-size:14px}
+.topic ol,.topic ul{margin:0;padding-left:20px}
+.q{border-left:3px solid var(--line);padding-left:10px}
+.q .key{color:var(--ok);font-weight:700}
+.files{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+.file{border:1px solid var(--line);border-radius:10px;padding:12px;display:grid;gap:4px;background:var(--panel);color:inherit;text-decoration:none}
+.file:hover{border-color:var(--accent)}
+.ext{font:600 11px var(--f-mono);color:var(--accent)}
+.file small{color:var(--muted)}
+.chat{display:grid;gap:8px}
+.msg{padding:9px 12px;border-radius:10px;border:1px solid var(--line);font-size:14px;max-width:70ch}
+.msg.me{justify-self:end;background:var(--accent-soft);border-color:transparent}
+.hood .item{display:grid;gap:4px;padding:10px 0;border-bottom:1px dashed var(--line);font-size:13.5px}
+.hood .item:last-child{border-bottom:0}
+.mono{font:12px var(--f-mono);color:var(--muted)}
+.busy{display:flex;gap:10px;align-items:center;font-weight:600}
+.spin{width:16px;height:16px;border-radius:50%;border:2px solid var(--llm-soft);border-top-color:var(--llm);animation:sp 0.9s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.ex{display:flex;flex-wrap:wrap;gap:6px}
+.arch{display:grid;gap:14px}
+.layer{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;align-items:stretch}
+@media (max-width:700px){.layer{grid-template-columns:1fr}}
+.layer>b{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;padding-top:10px}
+.lane{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.mod{border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--panel);display:grid;gap:3px;font-size:13px;border-top:4px solid var(--c,var(--line))}
+.mod b{font-size:14px} .mod span{color:var(--muted)}
+.flowline{font:13px var(--f-mono);color:var(--muted);text-align:center}
+.rm{display:grid;gap:8px}
+.rmrow{display:grid;grid-template-columns:40px minmax(0,1fr) 110px 90px;gap:10px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+@media (max-width:640px){.rmrow{grid-template-columns:34px minmax(0,1fr)}.rmrow .d,.rmrow .st{grid-column:2}}
+.st{font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;justify-self:start}
+.st.ok{background:var(--ok-soft);color:var(--ok)} .st.warn{background:var(--warn-soft);color:var(--warn)} .st.todo{background:var(--soft);color:var(--muted)}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media (max-width:820px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:2px}
+.kpi .v{font:700 26px var(--f-mono);letter-spacing:-.02em}
+.kpi small{color:var(--muted)}
+.kpi .lim{color:var(--ok);font-weight:700;font-size:12px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--bad);color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:20;max-width:90vw}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="topin">
+    <div class="brand"><b>Агент образовательных программ</b><span>Модель предлагает — код проверяет · методист утверждает граф и каркас</span></div>
+    <nav class="tabs" role="tablist" aria-label="Разделы">
+      <button class="tab" role="tab" data-v="work" aria-selected="true">Программа</button>
+      <button class="tab" role="tab" data-v="arch" aria-selected="false">Как устроено</button>
+      <button class="tab" role="tab" data-v="road" aria-selected="false">Дорожная карта</button>
+      <button class="tab" role="tab" data-v="eff" aria-selected="false">Эффект</button>
+      <a href="/review" style="align-self:center;padding:8px;color:var(--ink)" target="_blank" rel="noopener">Как проверить</a>
+      <button class="theme" id="theme" title="Светлая / тёмная тема">Тема</button>
+    </nav>
+  </div>
+</header>
+
+<main class="page">
+  <section id="v-work" class="work">
+    <nav class="box" aria-label="Шаги сценария"><ol class="road" id="road"></ol><div class="side-foot" id="sidefoot"></div></nav>
+    <section class="box" id="step" aria-live="polite"></section>
+    <aside class="box hood" id="hood" aria-label="Под капотом"></aside>
+  </section>
+  <section id="v-arch" hidden></section>
+  <section id="v-road" hidden></section>
+  <section id="v-eff" hidden></section>
+</main>
+
+<script>
+"use strict";
+const STEPS=[
+ {id:"req",t:"Запрос",s:"текст и образцы"},{id:"ask",t:"Уточнение",s:"вопросы методисту"},
+ {id:"graph",t:"Граф знаний",s:"понятия и порядок",gate:1},{id:"frame",t:"Каркас",s:"цели, РО, часы",gate:1},
+ {id:"kit",t:"Комплект",s:"лекции, задания, тесты, слайды"},{id:"check",t:"Самопроверка",s:"часы, покрытие, источники"},
+ {id:"edit",t:"Точечные правки",s:"пересборка затронутого"},{id:"out",t:"Выгрузка",s:".docx · .pptx · GIFT · JSON"}];
+const IDX=Object.fromEntries(STEPS.map((s,i)=>[s.id,i]));
+const JOB_STEP={graph:"graph",frame:"frame",kit:"kit",edit:"edit"};
+const WHO={"код":"w-code","модель":"w-llm","база":"w-kb","поиск":"w-web","методист":"w-llm"};
+const HOOD={
+ req:[["код","Принимает текст и файлы .docx/.pdf/.txt; проверяет образец: арифметику учебного плана, устаревшие приказы (№ 499, № 816), берёт структуру и коды ПС","app/attachments.py"],
+      ["модель","GigaChat разбирает запрос в JSON; код отбрасывает числа и поля, которых нет в тексте","app/request_llm.py"]],
+ ask:[["код","Находит незаполненные обязательные поля: тип, объём, аудитория, уровень, форма, аттестация — не больше 5 вопросов","app/pipeline.py"],
+      ["модель","Отмечает нереалистичное ожидание заказчика — оно попадёт в отчёт","extra.unrealistic_goal"]],
+ graph:[["база","Гибридный поиск трудовых функций при подключённой локальной базе","app/kb.py"],
+        ["модель","Понятия и связи «требует» — только по запросу","app/generate.py"],["код","Убирает циклы и ссылки в никуда, строит уровни","app/graph.py"],["методист","✋ Подтверждает или правит граф"]],
+ frame:[["модель","Цель, задачи, РО (знать/уметь/владеть) с кодами ТФ, модули и темы с весами","app/generate.py"],
+        ["код","Часы до часа, календарь, порядок тем по графу, ТФ только из базы, покрытие РО темами","app/hours.py"],["методист","✋ Утверждает каркас — только после этого содержание"]],
+ kit:[["поиск","Материалы на доверенных сайтах (официальная документация), книги — по каталогу РГБ; кэш и дневной лимит","app/search.py"],
+      ["модель","По найденным выжимкам: планы лекций, задания с критериями, тесты с ключами, слайды","app/content.py · app/slides.py"]],
+ check:[["код","Суммы часов, каждый РО ≥ 2 оценочных средства, полнота разделов шаблона АЦР, пустые реквизиты","app/export_docx.py"],
+        ["модель","Рецензент GigaChat3.5-Reasoning проверяет ключи и факты; ошибочные вопросы убраны","content.verify_items"]],
+ edit:[["код","Связи по ID: тема → РО → вопросы → задания. Пересобирается только тема; часы, РО и порядок не меняются","content.edit_topic"],
+       ["модель","Новые план, задание и вопросы темы → снова рецензия","app/content.py"]],
+ out:[["код","Программа по шаблону АЦР, комплект, слайды, тесты GIFT для Moodle, JSON для LMS","app/export_docx.py · export_kit.py"]]};
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+
+let S=null;          // состояние сессии с сервера
+let view=0;          // открытый шаг
+let files=[];        // выбранные образцы (до отправки)
+let draftGraph=null; // правки графа методистом
+let renames={};      // правки названий в каркасе
+let examples=[];
+let reqText=null;    // текст запроса до отправки (переживает перерисовку)
+let poll=null;
+let netFails=0;      // сбои связи при опросе: короткий обрыв не показываем, агент на сервере продолжает работу
+
+function toast(m){const t=document.createElement("div");t.className="toast";t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),5000)}
+async function api(path,opt={}){
+  const r=await fetch(path,opt);let j=null;try{j=await r.json()}catch(e){}
+  if(!r.ok && j?.error)throw new Error([j.error.message,j.error.hint].filter(Boolean).join(". "));
+  if(!r.ok)throw new Error((j&&j.detail)?(typeof j.detail==="string"?j.detail:JSON.stringify(j.detail)):`ошибка ${r.status}`);
+  return j;}
+const post=(p,b)=>api(p,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)});
+
+const STEP_IDX={req:0,ask:1,graph:2,frame:3,kit:4,check:5,edit:6};
+function runningIdx(){if(!S||!S.busy)return -1;return {graph:Object.keys(S.answers||{}).length?2:1,frame:3,kit:4,edit:6}[S.busy]}
+function nextStepIdx(){if(!S)return 0;return S.busy?runningIdx():(STEP_IDX[S.step]??0)}
+function reached(){if(!S)return 0;if(["check","edit"].includes(S.step)&&!(S.busy&&S.busy!=="edit"))return 7;return Math.max(nextStepIdx(),STEP_IDX[S.step]??0)}
+function road(){
+  const R=reached(),run=runningIdx();
+  $("#road").innerHTML=`<h3>Сценарий</h3>`+STEPS.map((s,i)=>{
+    const done=S&&i<R&&i!==run, dis=i>R;
+    return `<li><button class="rstep ${done?"done":""} ${i===view?"cur":""} ${i===run?"run":""}" data-i="${i}" ${dis?"disabled":""}>
+    <span class="num">${done?"✓":i+1}</span><span><b>${s.t}${s.gate?'<span class="hand">✋</span>':""}</b><small>${s.s}</small></span></button></li>`}).join("");
+  $("#sidefoot").innerHTML=S?`<span>Сессия <span class="mono">${esc(S.id)}</span></span><span>Затраты модели: ≈ ${(S.cost||0).toFixed(2)} ₽</span>
+   <button class="btn sm" id="newp">Новая программа</button>`:`<span>Пример: открытые запросы кейса — кнопки на шаге «Запрос».</span>`;
+  const n=$("#newp");if(n)n.onclick=()=>{if(S&&S.busy&&!confirm("Агент ещё работает. Начать новую программу?"))return;S=null;files=[];draftGraph=null;renames={};location.hash="";view=0;render();};}
+$("#road").addEventListener("click",e=>{const b=e.target.closest(".rstep");if(!b||b.disabled)return;view=+b.dataset.i;render();});
+
+function hood(){
+  const id=STEPS[view].id;let h=`<h3>Под капотом</h3>`+HOOD[id].map(x=>`<div class="item"><span class="who ${WHO[x[0]]}">${x[0]}</span><span>${x[1]}</span>${x[2]?`<span class="mono">${x[2]}</span>`:""}</div>`).join("");
+  const key={req:"graph",ask:"graph",graph:"graph",frame:"frame",kit:"kit",check:"kit",edit:"edit",out:"kit"}[id];
+  const lg=S&&S.logs&&S.logs[key];
+  if(lg&&lg.length&&!(S.busy&&id===STEPS[nextStepIdx()].id)) h+=`<h3 style="margin-top:14px">Журнал шага</h3>${logHtml(lg)}`;
+  if(S&&S.timings&&S.timings[key]) h+=`<p class="mono">Шаг занял ${S.timings[key]} с</p>`;
+  $("#hood").innerHTML=h;}
+function logHtml(lg){return `<div class="log">${lg.map(l=>`<div class="pline"><time>+${l.t} с</time><span class="who ${WHO[l.who]||"w-code"}">${esc(l.who)}</span><span>${esc(l.what)}</span></div>`).join("")}</div>`}
+const head=(t,k)=>`<div class="stephead"><h2>${t}</h2><span class="k">${k}</span></div>`;
+const lvl=l=>l==="ошибка"?"e":l==="предупреждение"?"w":"i";
+const issuesHtml=(xs)=>xs&&xs.length?`<ul class="issues">${xs.map(i=>`<li><span class="lv ${lvl(i.level)}">${esc(i.level||"")}</span><span>${i.where?`<b>${esc(i.where)}</b> · `:""}${esc(i.message)}</span></li>`).join("")}</ul>`:"";
+
+/* ---------- шаги ---------- */
+const V={};
+V.req=()=>{
+  if(S){const ref=S.reference;return head("Запрос","шаг 1 из 8")+`<div class="stack"><div class="msg me" style="max-width:none">${esc(S.text)}</div>
+    ${S.attachments&&S.attachments.length?`<div class="facts">${S.attachments.map(a=>`<span class="fchip">📎 ${esc(a.name)}</span>`).join("")}</div>`:""}
+    ${ref?`<h4>Проверка образцов</h4>${ref.files.map(f=>`<div><b>${esc(f.name)}</b> <span class="mono">— ${esc(f.kind)}${f.error?": "+esc(f.error):""}</span>
+       ${f.issues.length?`<div class="callout warn" style="margin:6px 0">Замечаний: ${f.issues.length}. В новую программу ошибки образца не переносятся.</div>${issuesHtml(f.issues)}`:`<div class="mono">замечаний нет</div>`}</div>`).join("")}
+       ${ref.ps_codes&&ref.ps_codes.length?`<p>Коды профстандартов из образцов: ${ref.ps_codes.map(esc).join(", ")}</p>`:""}`:""}
+    ${S.request_issues&&S.request_issues.length?`<h4>Нормативка в запросе</h4>${issuesHtml(S.request_issues)}`:""}</div>`;}
+  return head("Опишите задачу","шаг 1 из 8")+`<div class="stack">
+  <label class="f" for="rq">Запрос методиста<textarea id="rq" placeholder="Например: программа повышения квалификации «Анализ данных на Python» для сотрудников банков, 72 часа, очно, итог — защита проекта">${esc(reqText??store.get("draft")??"")}</textarea></label>
+  <div class="ex"><span class="mono" style="align-self:center">Открытые запросы кейса:</span>${examples.map(e=>`<button class="btn sm" data-ex="${esc(e.id)}" title="${esc(e.request)}">${esc(e.id)}</button>`).join("")}</div>
+  <div class="drop" id="drop" tabindex="0" role="button" aria-label="Приложить образцы">📎 Образцы и референсы (.docx, .pdf, .txt): прошлая программа, шаблон, профстандарт — перетащите или нажмите
+   ${files.map((f,i)=>`<span class="fchip">${esc(f.name)}<button data-rm="${i}" aria-label="убрать">×</button></span>`).join("")}</div>
+  <input type="file" id="fi" multiple accept=".docx,.pdf,.txt,.md" hidden>
+  <div class="row"><span class="mono">ИТ-направления и педагоги · ПК или ОРП · без персональных данных</span><button class="btn primary" id="go">Разобрать запрос</button></div></div>`;};
+V.ask=()=>{
+  if(!S||!S.questions)return head("Уточнение","шаг 2 из 8")+`<div class="callout ok">Сведений в запросе хватило — вопросов нет.</div>`+facts();
+  const ex=examples.find(e=>e.request.trim()===S.text.trim()&&e.answers);
+  const answered=S.step!=="ask";
+  return head(answered?"Ответы методиста":"Агенту не хватает сведений","шаг 2 из 8")+`<div class="stack">${facts()}
+  ${S.unrealistic_goal?`<div class="callout warn"><b>Ожидание заказчика.</b> ${esc(S.unrealistic_goal)} — это будет в отчёте.</div>`:""}
+  <div class="qa">${S.questions.map((q,i)=>`<label for="a${i}"><span>${i+1}. ${esc(q.text)}</span><input type="text" id="a${i}" data-l="${esc(q.label)}" value="${esc((S.answers||{})[q.label]||"")}" ${answered?"disabled":""}></label>`).join("")}</div>
+  ${answered?"":`<div class="row">${ex?`<button class="btn sm" id="fill">Подставить ответы из кейса</button>`:"<span></span>"}<button class="btn primary" id="go">Ответить и продолжить</button></div>`}</div>`;};
+function facts(){if(!S||!S.parsed)return "";const p=S.parsed,src=p._source||{};
+  const F=[["тип","program_type"],["объём","hours",v=>v+" ч"],["аудитория","audience"],["уровень","entry_level"],["форма","form"],["аттестация","final_attestation"]];
+  return `<div class="facts">${F.map(([n,k,f])=>p[k]?`<span class="fact" title="${esc(src[k]||"")}">${n}: ${esc(f?f(p[k]):p[k])}</span>`:`<span class="fact miss">${n} ?</span>`).join("")}
+   ${S.extra&&S.extra.direction?`<span class="fact llm">направление: ${esc(S.extra.direction)}</span>`:""}</div>`;}
+function levelsOf(g){const req={};g.nodes.forEach(n=>req[n.id]=[]);g.edges.forEach(e=>{if(req[e.src]&&req[e.dst]!==undefined)req[e.src].push(e.dst)});
+  const L={},st=new Set();const f=id=>{if(L[id]!==undefined)return L[id];if(st.has(id))return 0;st.add(id);const r=req[id]||[];L[id]=r.length?1+Math.max(...r.map(f)):0;st.delete(id);return L[id]};
+  g.nodes.forEach(n=>f(n.id));return L;}
+function graphSvg(g){
+  if(!g||!g.nodes.length)return "<p>Граф пуст.</p>";
+  const L=levelsOf(g),cols={};g.nodes.forEach(n=>(cols[L[n.id]]=cols[L[n.id]]||[]).push(n));
+  const CW=176,NW=158,NH=34,G=10,T=22,pos={};
+  Object.entries(cols).forEach(([l,ns])=>ns.forEach((n,i)=>pos[n.id]={x:6+l*CW,y:T+i*(NH+G)}));
+  const W=(Math.max(...Object.keys(cols).map(Number))+1)*CW,H=T+Math.max(...Object.values(cols).map(c=>c.length))*(NH+G);
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Граф понятий: слева базовые, справа зависящие">`;
+  Object.keys(cols).forEach(l=>s+=`<text class="lvl" x="${6+l*CW}" y="13">уровень ${l}</text>`);
+  g.edges.forEach(e=>{const a=pos[e.dst],b=pos[e.src];if(!a||!b)return;const x1=a.x+NW,y1=a.y+NH/2,x2=b.x,y2=b.y+NH/2,m=(x1+x2)/2;s+=`<path class="edge" d="M${x1},${y1} C${m},${y1} ${m},${y2} ${x2},${y2}"/>`});
+  g.nodes.forEach(n=>{const p=pos[n.id],lb=n.label.length>24?n.label.slice(0,23)+"…":n.label;s+=`<g class="node ${esc(n.kind)}"><title>${esc(n.label)}${n.tf_codes&&n.tf_codes.length?" · ТФ "+esc(n.tf_codes.join(", ")):""}</title><rect rx="8" x="${p.x}" y="${p.y}" width="${NW}" height="${NH}"/><text x="${p.x+10}" y="${p.y+NH/2+4}">${esc(lb)}</text></g>`});
+  return s+"</svg>";}
+V.graph=()=>{
+  const gs=S&&S.graph_stage;if(!gs||!gs.graph)return head("Граф знаний","шаг 3 из 8 · ✋")+`<p>Граф появится после разбора запроса.</p>`;
+  const conf=S.step!=="graph";const g=conf?((S.res&&S.res.graph)||gs.graph):(draftGraph||JSON.parse(JSON.stringify(gs.graph)));
+  if(!conf&&!draftGraph)draftGraph=g;
+  const tfs=gs.tfs||[];
+  return head(conf?"Граф знаний подтверждён":"Проверьте граф знаний","шаг 3 из 8 · ✋")+`<div class="stack">
+  ${conf?"":`<div class="callout gate">Граф задаёт порядок тем: тема не может идти раньше понятий, которые она требует. Уберите лишнее или добавьте недостающее — каркас построится по подтверждённому графу.</div>`}
+  <div class="gwrap">${graphSvg(g)}</div>
+  <p class="mono">Слева — базовые понятия, правее — те, что их требуют (схема прокручивается вбок). ${g.nodes.length} понятий, ${g.edges.length} связей.</p>
+  ${conf?"":`<h4>Понятия</h4><div class="nodes">${g.nodes.map(n=>`<span class="fchip">${esc(n.label)}<button data-del="${esc(n.id)}" aria-label="убрать понятие">×</button></span>`).join("")}</div>
+  <div class="row" style="justify-content:start"><input type="text" id="nl" placeholder="Новое понятие" style="max-width:260px">
+   <select id="nr" style="max-width:260px"><option value="">не требует других</option>${g.nodes.map(n=>`<option value="${esc(n.id)}">требует: ${esc(n.label)}</option>`).join("")}</select>
+   <button class="btn sm" id="addn">Добавить</button></div>`}
+  ${tfs.length?`<details><summary>Трудовые функции из базы (${tfs.length})</summary><table><thead><tr><th>ПС</th><th>ТФ</th><th>Название</th></tr></thead><tbody>${tfs.map(t=>`<tr><td class="mono">${esc(t.ps_code)}</td><td class="mono">${esc(t.tf_code)}</td><td>${esc(t.tf_name)}<br><small class="mono">${esc(t.ps_name)}</small></td></tr>`).join("")}</tbody></table></details>`:`<p class="mono">Общеразвивающая программа — без профстандартов.</p>`}
+  ${gs.graph_issues&&gs.graph_issues.length?`<details><summary>Что исправил код (${gs.graph_issues.length})</summary>${issuesHtml(gs.graph_issues)}</details>`:""}
+  ${conf?"":`<div class="row"><button class="btn sm" id="resetg">Вернуть как предложил агент</button><button class="btn gate" id="go">✋ Подтвердить граф</button></div>`}</div>`;};
+function hoursOf(h){return h.lecture+h.practice+h.lab+h.srs+h.control}
+V.frame=()=>{
+  const r=S&&S.res;if(!r)return head("Каркас","шаг 4 из 8 · ✋")+`<p>Каркас появится после подтверждения графа.</p>`;
+  const p=r.program,conf=!!r.content||S.busy==="kit",T={lecture:0,practice:0,lab:0,srs:0};
+  const rows=p.modules.map(m=>{const mh={lecture:0,practice:0,lab:0,srs:0};m.topics.forEach(t=>{for(const k in mh){mh[k]+=t.hours[k];T[k]+=t.hours[k]}});
+    const tot=mh.lecture+mh.practice+mh.lab+mh.srs;
+    return `<tr class="mrow"><td>${esc(m.id)}</td><td>${conf?esc(m.title):`<input class="inl" data-rn="${esc(m.id)}" value="${esc(renames[m.id]??m.title)}">`}</td><td class="n">${tot}</td><td class="n">${mh.lecture}</td><td class="n">${mh.practice+mh.lab}</td><td class="n">${mh.srs}</td><td></td></tr>`+
+     m.topics.map(t=>`<tr><td class="mono">${esc(t.id)}</td><td>${conf?esc(t.title):`<input class="inl" data-rn="${esc(t.id)}" value="${esc(renames[t.id]??t.title)}">`}</td><td class="n">${hoursOf(t.hours)}</td><td class="n">${t.hours.lecture}</td><td class="n">${t.hours.practice+t.hours.lab}</td><td class="n">${t.hours.srs}</td><td class="mono">${esc((t.outcomes||[]).join(", "))}</td></tr>`).join("")}).join("");
+  const fa=p.final_attestation?hoursOf(p.final_attestation):0,sum=T.lecture+T.practice+T.lab+T.srs+fa;
+  const tfn=Object.fromEntries((r.tf_info||[]).map(t=>[`${t.ps_code} ${t.tf_code}`,t.tf_name]));
+  const ps=[...new Set((r.tf_info||[]).map(t=>`${t.ps_code} «${t.ps_name}»`))];
+  const errs=(r.issues||[]).filter(i=>i.level==="ошибка");
+  return head(`Каркас: ${esc(p.title)}`,"шаг 4 из 8 · ✋")+`<div class="stack">
+  <div class="facts"><span class="fact">${esc(p.program_type)} · ${r.hours_total} ак. ч · ${esc((p.request||{}).form||"")}</span>${ps.map(x=>`<span class="fact" title="профстандарт">ПС ${esc(x)}</span>`).join("")}<span class="fact">${esc(p.final_attestation_form||"")}</span></div>
+  <p style="margin:0"><b>Цель.</b> ${esc(p.goal)}</p>
+  ${conf?"":`<details><summary>Изменить цель, результаты обучения и часы</summary><div class="stack">
+  <label>Цель программы<textarea id="frame-goal">${esc(p.goal)}</textarea></label>
+  ${p.outcomes.map(o=>`<label>${esc(o.id)} · ${esc(o.kind)}<textarea data-outcome="${esc(o.id)}">${esc(o.text)}</textarea></label>`).join("")}
+  <p>Измените распределение часов, сохраняя общий объём. ЛК — лекции, ПР — практики, ЛБ — лабораторные, СРС — самостоятельная работа. Дистанционные часы входят в общий объём темы.</p>
+  <div class="tw"><table><thead><tr><th>Тема</th><th>ЛК</th><th>ПР</th><th>ЛБ</th><th>СРС</th><th>Контроль</th><th>Из них дистанционно</th></tr></thead><tbody>
+  ${p.modules.flatMap(m=>m.topics).map(t=>`<tr><td>${esc(t.id)} ${esc(t.title)}</td>${["lecture","practice","lab","srs","control","online_hours"].map(k=>`<td><input style="width:65px" type="number" min="0" step="1" aria-label="${esc(t.id)} ${k}" data-hour-topic="${esc(t.id)}" data-kind="${k}" value="${k==="online_hours"?t.online_hours:t.hours[k]}"></td>`).join("")}</tr>`).join("")}
+  </tbody></table></div><p class="mono">Редактор сейчас поддерживает целые академические часы. После сохранения проверьте обновлённый календарь и затем утвердите каркас.</p>
+  <button class="btn" id="save-frame">Сохранить и проверить каркас</button></div></details>`}
+  ${p.tasks&&p.tasks.length?`<div><b>Задачи.</b><ol style="margin:4px 0 0">${p.tasks.map(x=>`<li>${esc(x)}</li>`).join("")}</ol></div>`:""}
+  <h4>Результаты обучения</h4><div class="tw"><table><thead><tr><th>РО</th><th>Формулировка</th><th>Вид</th><th>ТФ</th></tr></thead><tbody>
+   ${p.outcomes.map(o=>`<tr><td class="mono">${esc(o.id)}</td><td>${esc(o.text)}</td><td>${esc(o.kind)}</td><td class="mono">${o.tf_codes.map(c=>`<span title="${esc(tfn[c]||"")}">${esc(c)}</span>`).join("<br>")||"—"}</td></tr>`).join("")}</tbody></table></div>
+  <h4>Учебный план</h4><div class="tw"><table><thead><tr><th>№</th><th>Раздел / тема ${conf?"":"<span class='mono'>(названия можно править)</span>"}</th><th class="n">Всего</th><th class="n">ЛК</th><th class="n">ПР</th><th class="n">СРС</th><th>РО</th></tr></thead><tbody>
+   ${rows}<tr><td></td><td>Итоговая аттестация — ${esc(p.final_attestation_form||"")}</td><td class="n">${fa}</td><td></td><td></td><td></td><td></td></tr>
+   <tr class="tot"><td></td><td>Итого</td><td class="n">${sum}</td><td class="n">${T.lecture}</td><td class="n">${T.practice+T.lab}</td><td class="n">${T.srs}</td><td></td></tr></tbody></table></div>
+  <div class="callout ${sum===r.hours_total&&!errs.length?"ok":"warn"}">${sum===r.hours_total?`Часы сходятся: ${sum} = ${r.hours_total}`:`Сумма ${sum} ≠ ${r.hours_total}`} · порядок тем по графу · ТФ только из базы · реквизиты приказа, ФИО и подписи оставлены пустыми</div>
+  <details><summary>Календарный график (${r.calendar.length} занятий)</summary><div class="tw"><table><thead><tr><th>№</th><th>Неделя</th><th>День</th><th class="n">Часы</th><th>Содержание</th></tr></thead><tbody>
+   ${r.calendar.map(c=>`<tr><td>${c.n}</td><td>${c.week}</td><td>${c.day}</td><td class="n">${c.hours}</td><td>${esc((c.items||[]).join(" · "))}</td></tr>`).join("")}</tbody></table></div></details>
+  ${(r.issues||[]).length?`<details><summary>Замечания проверок (${r.issues.length})</summary>${issuesHtml(r.issues)}</details>`:""}
+  <div class="row"><a class="btn sm" href="${esc(r.files.docx)}">Черновик program.docx</a>${conf?`<span class="mono">Каркас утверждён</span>`:`<button class="btn gate" id="go">✋ Утвердить каркас и собрать комплект</button>`}</div></div>`;};
+V.kit=()=>{
+  const lg=(S&&S.logs&&S.logs.kit)||[];
+  if(S&&S.busy==="kit")return head("Агент собирает комплект","шаг 5 из 8")+`<div class="stack"><div class="busy"><span class="spin"></span>${S.queued?"В очереди — шлюз занят другой программой":"Поиск материалов, лекции, задания, тесты, рецензия, слайды"}</div>${logHtml(lg)}
+   <p class="mono">≤ 2 запроса к модели одновременно · обычно 1–3 минуты</p></div>`;
+  const c=S&&S.res&&S.res.content;if(!c)return head("Комплект","шаг 5 из 8")+(S&&S.step==="kit"?`<div class="row"><span>Сборка не завершилась.</span><button class="btn primary" id="retry">Повторить сборку</button></div>${logHtml(lg)}`:`<p>Комплект собирается после утверждения каркаса.</p>`);
+  const p=S.res.program,byT={};c.modules.forEach(m=>m.topics.forEach(t=>byT[t.topic_id]=t));
+  const q=c.assessments.filter(a=>a.kind==="тест").length,z=c.assessments.filter(a=>a.kind==="задание").length;
+  return head("Комплект","шаг 5 из 8")+`<div class="stack"><div class="facts"><span class="fact">${q} вопросов с ключами</span><span class="fact">${z} заданий с критериями</span><span class="fact">${c.internet.length} интернет-источников</span>${c.final_test.length?`<span class="fact">итоговый тест: ${c.final_test.length}</span>`:""}${S.res.slides&&S.res.slides.slides_total?`<span class="fact">${S.res.slides.slides_total} слайдов</span>`:""}</div>
+  ${p.modules.map(m=>`<details><summary>Модуль ${esc(m.id)}. ${esc(m.title)}</summary><div class="stack">${m.topics.map(t=>topicHtml(t,byT[t.id],c)).join("")}</div></details>`).join("")}
+  <details><summary>Литература и ПО</summary>${booksHtml(c)}</details></div>`;};
+function topicHtml(t,tc,c){if(!tc)return `<div class="topic"><b>${esc(t.id)}. ${esc(t.title)}</b><span class="mono">содержание не получено</span></div>`;
+  const qs=c.assessments.filter(a=>a.topic===t.id&&a.kind==="тест");
+  return `<div class="topic"><b>${esc(t.id)}. ${esc(t.title)}</b>
+  ${tc.lecture.length?`<div><span class="mono">План лекции</span><ol>${tc.lecture.map(x=>`<li>${esc(x)}</li>`).join("")}</ol></div>`:""}
+  ${tc.seminar?`<div><span class="mono">Практика · ${esc(tc.seminar.outcomes.join(", "))}</span><div><b>${esc(tc.seminar.title)}.</b> ${esc(tc.seminar.text)}</div><ul>${tc.seminar.criteria.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:""}
+  ${qs.map(a=>`<div class="q"><span class="mono">${esc(a.id)} · ${esc(a.outcomes.join(", "))}${a.final_test?" · в итоговом тесте":""}</span><div>${esc(a.text.split("\n")[0])}</div><ol type="а">${(a.options||[]).map((o,i)=>`<li ${i===a.answer_index?'class="key"':""}>${esc(o)}${i===a.answer_index?" ✓":""}</li>`).join("")}</ol></div>`).join("")}
+  ${tc.sources.length?`<div class="mono">Источники: ${tc.sources.map(u=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(u.replace(/^https?:\/\//,"").slice(0,60))}</a>`).join(" · ")}</div>`:""}</div>`;}
+function booksHtml(c){const b=[...(c.extras.books_main||[]),...(c.extras.books_extra||[])];
+  return `<ul>${b.map(x=>`<li>${esc(x.author)} ${esc(x.title)} ${x.status==="подтверждено"?`<a href="${esc(x.url)}" target="_blank" rel="noopener">✓ РГБ</a>`:"⚠ не подтверждено"}</li>`).join("")}</ul>
+  <p><b>ПО:</b> ${(c.extras.software||[]).map(esc).join(", ")||"—"}</p>`;}
+V.check=()=>{
+  const r=S&&S.res,c=r&&r.content;if(!c)return head("Самопроверка","шаг 6 из 8")+`<p>Отчёт появится после сборки комплекта.</p>`;
+  const p=r.program;let T=0;p.modules.forEach(m=>m.topics.forEach(t=>T+=hoursOf(t.hours)));T+=p.final_attestation?hoursOf(p.final_attestation):0;
+  const cov=p.outcomes.map(o=>[o.id,c.assessments.filter(a=>a.outcomes.includes(o.id)).length]),weak=cov.filter(x=>x[1]<2);
+  const noTopic=p.outcomes.filter(o=>!p.modules.some(m=>m.topics.some(t=>(t.outcomes||[]).includes(o.id))));
+  const b=[...(c.extras.books_main||[]),...(c.extras.books_extra||[])],bok=b.filter(x=>x.status==="подтверждено").length;
+  const all=[...(r.issues||[]),...(c.issues||[])],rej=all.filter(i=>i.code==="content.question_rejected").length,rev=all.filter(i=>i.code==="content.task_review").length,vf=all.filter(i=>i.code==="content.verify_failed");
+  const comp=r.completeness||{};
+  const li=(ok,t)=>`<li><span class="s ${ok===true?"ok":ok===false?"bad":"warn"}">${ok===true?"✓":ok===false?"✗":"!"}</span><span>${t}</span></li>`;
+  return head("Отчёт самопроверки","шаг 6 из 8")+`<div class="stack"><ul class="checks">
+  ${li(T===r.hours_total,`Часы: сумма тем и аттестации ${T} = ${r.hours_total}; в каждой строке ЛК + ПР + СРС = всего`)}
+  ${(()=>{const ts=p.modules.flatMap(m=>m.topics),lk=ts.reduce((a,t)=>a+t.hours.lecture,0),pr=ts.reduce((a,t)=>a+t.hours.practice+t.hours.lab,0),srs=ts.reduce((a,t)=>a+t.hours.srs,0),no=ts.filter(t=>!t.hours.lecture).length,want=(r.profile||{}).lecture>0;
+     return li(want&&!lk?false:(want&&no?"warn":true),`Виды работы: ЛК ${lk} · ПР ${pr} · СРС ${srs}${want&&no?` — без лекций тем: ${no}`:""}`)})()}
+  ${li(!noTopic.length,noTopic.length?`РО без темы: ${noTopic.map(o=>o.id).join(", ")}`:`Каждый из ${p.outcomes.length} РО раскрыт в теме`)}
+  ${li(!weak.length||"warn",weak.length?`РО с < 2 оценочными средствами: ${weak.map(x=>x[0]+" ("+x[1]+")").join(", ")}`:`Каждый РО проверяется ≥ 2 оценочными средствами`)}
+  ${r.tf_info&&r.tf_info.length?li(true,`Трудовые функции — из действующих профстандартов базы: ${[...new Set(r.tf_info.map(t=>t.ps_code+" (приказ "+t.order_number+")"))].join(", ")}`):li(true,"Общеразвивающая программа — профстандарты не применяются")}
+  ${li(bok>=2||(bok?"warn":false),`Литература: подтверждено в каталоге РГБ ${bok} из ${b.length}; неподтверждённые помечены`)}
+  ${li(c.internet.length?true:"warn",`Интернет-источники: ${c.internet.length} с доверенных сайтов${c.search_notes.length?" · "+esc(c.search_notes.join("; ")):""}`)}
+  ${li(vf.length?"warn":(rej?"warn":true),`Рецензент: отклонено вопросов — ${rej}, замечаний к заданиям — ${rev}${vf.length?`; не удалось проверить часть пунктов (${vf.length} пакет(а)) — вычитайте их вручную`:""}`)}
+  ${li(!(comp.pending||[]).length||"warn",`Шаблон АЦР: заполнено разделов ${(comp.filled||[]).length}${(comp.pending||[]).length?`, не заполнено ${comp.pending.length}`:""}; пустыми оставлены: ${esc((comp.left_empty||[]).join(", "))}`)}
+  ${c.final_test_requested?li(c.final_test.length>=c.final_test_requested||"warn",`Итоговый тест: ${c.final_test.length} из ${c.final_test_requested} запрошенных`):""}
+  ${S.unrealistic_goal||(r.extra||{}).unrealistic_goal?li("warn","Ожидание заказчика: "+esc(S.unrealistic_goal||r.extra.unrealistic_goal)):""}
+  </ul>
+  ${(r.assumptions||[]).length?`<h4>Допущения агента</h4><ul>${r.assumptions.map(a=>`<li>${esc(a)}</li>`).join("")}</ul>`:""}
+  ${all.length?`<details><summary>Все замечания (${all.length})</summary>${issuesHtml(all)}</details>`:""}
+  <div class="row"><span class="mono">Всё это же — в «Листе проверки» в конце program.docx</span><button class="btn primary" id="go">Внести правки</button></div></div>`;};
+V.edit=()=>{
+  const r=S&&S.res;if(!r||!r.content)return head("Точечные правки","шаг 7 из 8")+`<p>Правки доступны после сборки комплекта.</p>`;
+  const lg=(S.logs&&S.logs.edit)||[];
+  const opts=r.program.modules.flatMap(m=>m.topics.map(t=>`<option value="${esc(t.id)}">${esc(t.id)}. ${esc(t.title)}</option>`)).join("");
+  return head("Точечные правки","шаг 7 из 8")+`<div class="stack">
+  <div class="chat">${(S.edits||[]).map(e=>`<div class="msg me">Тема ${esc(e.topic_id)}${e.title?` → «${esc(e.title)}»`:""}${e.note?`: ${esc(e.note)}`:""}</div>
+   <div class="msg">Готово. Пересобрал только тему ${esc(e.topic_id)}: материалов ${e.materials}, убрано ${e.removed.length} и добавлено ${e.added.length} оценочных средств${e.rejected.length?`, рецензент отклонил ${e.rejected.length}`:""}. Часы, РО и порядок тем не изменились.</div>`).join("")}</div>
+  ${S.busy==="edit"?`<div class="busy"><span class="spin"></span>Пересобираю тему…</div>${logHtml(lg)}`:`
+  <label class="f" for="et">Тема<select id="et">${opts}</select></label>
+  <label class="f" for="en">Новое название (необязательно)<input type="text" id="en" placeholder="Например: Защита веб-приложений от SQL-инъекций"></label>
+  <label class="f" for="eq">Что изменить (необязательно)<input type="text" id="eq" placeholder="Например: усложни вопросы до уровня «применение», задание — на реальном логе"></label>
+  <div class="row"><span class="mono">Пересобирается только тема: материалы → лекция, задание, вопросы → рецензия → покрытие → файлы</span><button class="btn primary" id="send">Пересобрать тему</button></div>`}
+  ${!S.busy&&lg.length?`<details><summary>Журнал последней правки</summary>${logHtml(lg)}</details>`:""}
+  <div class="row"><span></span><button class="btn" id="go">К выгрузке</button></div></div>`;};
+V.out=()=>{
+  const r=S&&S.res;if(!r||!r.files)return head("Выгрузка","шаг 8 из 8")+`<p>Файлы появятся после сборки.</p>`;
+  const F=r.files,c=r.content||{},q=(c.assessments||[]).filter(a=>a.kind==="тест").length,sl=r.slides||{};
+  const card=(k,ext,t,s)=>F[k]?`<a class="file" href="${esc(F[k])}"><span class="ext">${ext}</span><b>${t}</b><small>${s}</small></a>`:"";
+  const tm=S.timings||{};
+  return head("Комплект готов","шаг 8 из 8")+`<div class="stack"><div class="files">
+  ${card("docx","DOCX","Программа "+esc(r.program.program_type),`по шаблону АЦР, разделов ${((r.completeness||{}).filled||[]).length}`)}
+  ${card("kit","DOCX","Комплект","лекции, задания, тесты с ключами")}
+  ${card("slides","PPTX","Слайды",sl.slides_total?`${sl.slides_total} слайдов: ${esc((sl.decks||[]).map(d=>d.title).join(", "))}`:"")}
+  ${card("gift","GIFT","Тесты для Moodle",`${q} вопросов`)}
+  ${card("json","JSON","Данные программы","для LMS и повторной сборки")}</div>
+  ${sl.error?`<div class="callout warn">Слайды не собраны: ${esc(sl.error)}</div>`:""}
+  <div class="callout ok">Время: граф ${tm.graph??"—"} с · каркас ${tm.frame??"—"} с · комплект ${tm.kit??"—"} с. Затраты модели: ≈ ${(S.cost||0).toFixed(2)} ₽ (лимит шлюза — 100 ₽/сутки).</div></div>`;};
+
+/* ---------- действия ---------- */
+function busyView(){
+  const what={graph:"Разбираю запрос, ищу профстандарты, строю граф знаний",frame:"Строю каркас: цели, РО, модули, часы, календарь",kit:"Собираю комплект",edit:"Пересобираю тему"}[S.busy];
+  const key=S.busy;return head(STEPS[nextStepIdx()].t,"агент работает")+`<div class="stack"><div class="busy"><span class="spin"></span>${S.queued?"В очереди — шлюз занят другой программой":what}</div>${logHtml((S.logs&&S.logs[key])||[])}</div>`;}
+function render(){
+  road();hood();
+  const id=STEPS[view].id;
+  let html=(S&&S.busy&&view===nextStepIdx()&&!["kit","edit"].includes(id))?busyView():V[id]();
+  if(S&&S.error&&!S.busy&&view===nextStepIdx())html=`<div class="callout ${S.error_info?.code==='budget_unblocked'?'':'bad'}" style="margin-bottom:12px"><b>${S.error_info?.code==='budget_unblocked'?'Можно продолжить.':'Шаг не выполнен.'}</b> ${esc(S.error)}. ${["graph","frame","kit"].includes(S.error_info?.retry_step)?'<button class="btn" id="resume-step">Повторить прерванный шаг</button>':"Можно повторить действие."}</div>`+html;
+  $("#step").innerHTML=html;bind(id);}
+function follow(){view=nextStepIdx();render();}
+function bind(id){
+  const resume=$("#resume-step");if(resume)resume.onclick=async()=>{resume.disabled=true;try{S=await post(`/api/s/${S.id}/retry`,{});follow();watch();}catch(e){toast(e.message);resume.disabled=false}};
+  const go=$("#go");
+  if(id==="req"&&!S){
+    const fi=$("#fi"),dr=$("#drop");
+    dr.onclick=e=>{if(e.target.dataset.rm!==undefined){files.splice(+e.target.dataset.rm,1);render();e.stopPropagation();return}fi.click()};
+    dr.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();fi.click()}};
+    fi.onchange=()=>{files.push(...fi.files);render();};
+    dr.ondragover=e=>{e.preventDefault();dr.classList.add("over")};dr.ondragleave=()=>dr.classList.remove("over");
+    dr.ondrop=e=>{e.preventDefault();files.push(...e.dataTransfer.files);render();};
+    document.querySelectorAll("[data-ex]").forEach(b=>b.onclick=()=>{const e=examples.find(x=>x.id===b.dataset.ex);$("#rq").value=reqText=e.request;});
+    $("#rq").oninput=e=>{reqText=e.target.value;store.set("draft",reqText)};
+    go.onclick=async()=>{const t=$("#rq").value.trim();if(t.length<15){toast("Опишите задачу подробнее");return}
+      const fd=new FormData();fd.append("text",t);files.forEach(f=>fd.append("files",f));go.disabled=true;
+      try{S=await api("/api/s/start",{method:"POST",body:fd});files=[];reqText=null;store.set("draft","");location.hash=S.id;store.set("sid",S.id);follow();watch();}catch(e){toast(e.message);go.disabled=false}};
+  }
+  if(id==="ask"&&go){const fill=$("#fill");if(fill)fill.onclick=()=>{const ex=examples.find(e=>e.request.trim()===S.text.trim());document.querySelectorAll(".qa input").forEach(i=>{const v=ex.answers[i.dataset.l];if(v)i.value=v})};
+    go.onclick=async()=>{const a={};document.querySelectorAll(".qa input").forEach(i=>{if(i.value.trim())a[i.dataset.l]=i.value.trim()});
+      try{S=await post(`/api/s/${S.id}/answers`,{answers:a});follow();watch();}catch(e){toast(e.message)}};}
+  if(id==="graph"&&go){
+    document.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{const d=b.dataset.del;if(draftGraph.nodes.length<=2){toast("Должно остаться хотя бы два понятия");return}
+      draftGraph.nodes=draftGraph.nodes.filter(n=>n.id!==d);draftGraph.edges=draftGraph.edges.filter(e=>e.src!==d&&e.dst!==d);render();});
+    $("#addn").onclick=()=>{const l=$("#nl").value.trim();if(!l)return;const nid="m"+Date.now().toString(36);draftGraph.nodes.push({id:nid,label:l,kind:"concept",tf_codes:[],weight:1});
+      const r=$("#nr").value;if(r)draftGraph.edges.push({src:nid,dst:r});render();};
+    $("#resetg").onclick=()=>{draftGraph=null;render();};
+    go.onclick=async()=>{const edited=JSON.stringify(draftGraph)!==JSON.stringify(S.graph_stage.graph);
+      try{S=await post(`/api/s/${S.id}/graph`,{graph:edited?draftGraph:null});draftGraph=null;follow();watch();}catch(e){toast(e.message)}};}
+  const saveFrame=$("#save-frame");
+  if(saveFrame)document.querySelectorAll("#frame-goal,[data-outcome],[data-hour-topic]").forEach(i=>i.oninput=()=>{if(go){go.disabled=true;go.textContent="Сначала сохраните изменения каркаса"}});
+  if(saveFrame)saveFrame.onclick=async()=>{
+    const edits={goal:$("#frame-goal").value,outcomes:{},topics:{},renames:{...renames}};
+    document.querySelectorAll("[data-outcome]").forEach(i=>edits.outcomes[i.dataset.outcome]=i.value);
+    document.querySelectorAll("[data-hour-topic]").forEach(i=>{const t=edits.topics[i.dataset.hourTopic]??={hours:{}};
+      if(i.dataset.kind==="online_hours")t.online_hours=Number(i.value);else t.hours[i.dataset.kind]=Number(i.value)});
+    saveFrame.disabled=true;try{S=await post(`/api/s/${S.id}/frame/save`,{edits});renames={};render();toast("Каркас сохранён, часы и календарь проверены");}
+    catch(e){toast(e.message);saveFrame.disabled=false}};
+  if(id==="frame"&&go){
+    document.querySelectorAll("[data-rn]").forEach(i=>i.oninput=()=>{renames[i.dataset.rn]=i.value});
+    go.onclick=async()=>{const p=S.res.program,orig={};p.modules.forEach(m=>{orig[m.id]=m.title;m.topics.forEach(t=>orig[t.id]=t.title)});
+      const rn={};for(const k in renames)if(renames[k].trim()&&renames[k].trim()!==orig[k])rn[k]=renames[k].trim();
+      try{S=await post(`/api/s/${S.id}/frame`,{renames:rn});renames={};follow();watch();}catch(e){toast(e.message)}};}
+  const rt=$("#retry");if(rt)rt.onclick=async()=>{try{S=await post(`/api/s/${S.id}/frame`,{renames:{}});follow();watch();}catch(e){toast(e.message)}};
+  if(id==="check"&&go)go.onclick=()=>{view=6;render();};
+  if(id==="edit"){const sd=$("#send");if(sd)sd.onclick=async()=>{const b={topic_id:$("#et").value,title:$("#en").value.trim(),note:$("#eq").value.trim()};
+      if(!b.title&&!b.note){toast("Укажите новое название или что изменить");return}
+      try{S=await post(`/api/s/${S.id}/edit`,b);render();watch();}catch(e){toast(e.message)}};
+    if(go)go.onclick=()=>{view=7;render();};}
+}
+function watch(){clearTimeout(poll);if(!S||!S.busy)return;
+  poll=setTimeout(async()=>{try{const was=S.busy;const lite=await api(`/api/s/${S.id}?lite=1`);
+    S=lite.busy?Object.assign(S,lite):await api(`/api/s/${S.id}`);netFails=0;
+    if(!S.busy){if(was==="edit")view=6;else view=nextStepIdx();}
+    const active=document.activeElement;if(!(active&&["INPUT","TEXTAREA","SELECT"].includes(active.tagName)))render();else{road();hood();}
+  }catch(e){netFails++;if(netFails===5)toast("Нет связи с сервером — агент продолжает работу, страница переподключится сама")}watch();},netFails?3000:1200);}
+
+/* ---------- вкладки ---------- */
+document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.setAttribute("aria-selected",x===t));
+ ["work","arch","road","eff"].forEach(v=>$("#v-"+v).hidden=v!==t.dataset.v);if(t.dataset.v==="eff")eff();});
+$("#theme").onclick=()=>{const d=document.documentElement,dark=d.dataset.theme?d.dataset.theme==="dark":matchMedia("(prefers-color-scheme:dark)").matches;d.dataset.theme=dark?"light":"dark";store.set("theme",d.dataset.theme)};
+{const th=store.get("theme");if(th)document.documentElement.dataset.theme=th;}
+$("#v-arch").innerHTML=`<div class="box arch"><div class="stephead"><h2>Как устроен агент</h2><span class="k">шаги = навыки · модель предлагает, код проверяет</span></div>
+ <div class="layer"><b>Методист</b><div class="lane"><div class="mod" style="--c:var(--llm)"><b>Этот интерфейс</b><span>запрос, вопросы, ✋ граф, ✋ каркас, правки · /api/s/*</span></div><div class="mod" style="--c:var(--llm)"><b>POST /api/run</b><span>единая точка входа для проверки на наборе запросов</span></div></div></div>
+ <div class="flowline">↓</div>
+ <div class="layer"><b>Агент · навыки</b><div class="lane">${["Разбор запроса","Проверка образца","Вопросы","Граф знаний","Профстандарты","Каркас и часы","Содержание","Рецензия","Слайды","Правка темы","Выгрузка"].map(x=>`<div class="mod" style="--c:var(--accent)"><b>${x}</b></div>`).join("")}</div></div>
+ <div class="flowline">↓ ↑</div>
+ <div class="layer"><b>Опоры</b><div class="lane">
+  <div class="mod" style="--c:var(--llm)"><b>GigaChat-3-Pro</b><span>тексты и структура · JSON по схеме</span></div>
+  <div class="mod" style="--c:var(--llm)"><b>GigaChat3.5-Reasoning</b><span>рецензия тестов и заданий</span></div>
+  <div class="mod" style="--c:var(--kb)"><b>База знаний</b><span>Локальные справочники, профстандарты и эмбеддинги</span></div>
+  <div class="mod" style="--c:var(--web)"><b>Yandex Search API</b><span>только доверенные домены и РГБ, кэш, лимит ₽</span></div>
+  <div class="mod" style="--c:var(--accent)"><b>Валидаторы</b><span>часы, граф, покрытие РО, источники, реквизиты</span></div></div></div></div>`;
+const RM=[["Разбор запроса и уточняющие вопросы","ok"],["Приём образцов .docx/.pdf/.txt и их проверка","ok"],["Граф знаний ✋","ok"],["Профстандарты: гибридный поиск","ok"],
+ ["Каркас ✋: часы, календарь, ТФ","ok"],["Содержание на первоисточниках (Яндекс Поиск)","ok"],["Литература с проверкой в РГБ","ok"],["Рецензия тестов рассуждающей моделью","ok"],
+ ["Слайды .pptx","ok"],["Точечные правки темы","ok"],["Интерфейс методиста по сценарию","ok"],["Выгрузка в LMS (GIFT для Moodle)","ok"],["Только сервисы, доступные в РФ; 18+ — под руководством педагога","ok"],["Актуализация образца: устаревшие версии инструментов и нормативки","ok"],["Адаптация готовой программы под другой объём и аудиторию","warn"]];
+$("#v-road").innerHTML=`<div class="box"><div class="stephead"><h2>Дорожная карта</h2><span class="k">возможности приложения</span></div><div class="rm">${RM.map((r,i)=>`<div class="rmrow"><span class="num">${i+1}</span><b>${r[0]}</b><span class="d mono"></span><span class="st ${r[1]}">${{ok:"готово",warn:"в работе",todo:"план"}[r[1]]}</span></div>`).join("")}</div></div>`;
+function eff(){const t=(S&&S.timings)||{},fr=(t.graph||0)+(t.frame||0);
+ $("#v-eff").innerHTML=`<div class="kpis"><div class="kpi"><span class="v">${fr?fr.toFixed(0)+" с":"—"}</span><small>каркас (граф + каркас) этой сессии</small></div>
+ <div class="kpi"><span class="v">${t.kit?t.kit.toFixed(0)+" с":"—"}</span><small>полный комплект этой сессии</small></div>
+ <div class="kpi"><span class="v">${S?"≈ "+(S.cost||0).toFixed(1)+" ₽":"—"}</span><small>затраты модели на программу</small></div>
+ <div class="kpi"><span class="v">DOCX · PPTX</span><small>форматы выгрузки</small></div></div>`;}
+
+/* ---------- старт ---------- */
+(async()=>{
+  try{examples=await api("/api/examples")}catch(e){examples=[]}
+  const sid=(location.hash||"").slice(1)||null;
+  if(sid){try{S=await api(`/api/s/${sid}`);view=nextStepIdx();if(S.step==="check"||S.step==="edit")view=S.step==="edit"?6:5;}catch(e){S=null;toast("Сессия не найдена — начните новую")}}
+  render();watch();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,411 @@
+{
+  "_about": "Доверенные домены для поиска материалов и проверки источников (app/search.py). Дополняют домены из sources.csv (официальная документация по направлениям). Только первоисточники: официальная документация, нормативка, библиотечные каталоги, издательства и книжные каталоги (для проверки существования книги). Блоги, чужие курсы и агрегаторы сюда не входят — материалы курса пишутся по первоисточникам, чужие курсы не копируются. keywords — по каким словам темы домен подключается к запросу.",
+  "docs": [
+    {
+      "domain": "kotlinlang.org",
+      "keywords": [
+        "kotlin",
+        "котлин"
+      ]
+    },
+    {
+      "domain": "developer.android.com",
+      "keywords": [
+        "android",
+        "андроид",
+        "мобильн"
+      ]
+    },
+    {
+      "domain": "learn.microsoft.com",
+      "keywords": [
+        "excel",
+        "power bi",
+        "c#",
+        ".net",
+        "windows",
+        "sql server",
+        "powershell",
+        "azure"
+      ]
+    },
+    {
+      "domain": "support.microsoft.com",
+      "keywords": [
+        "excel",
+        "сводн",
+        "power query"
+      ]
+    },
+    {
+      "domain": "docs.oracle.com",
+      "keywords": [
+        "java",
+        "джава"
+      ]
+    },
+    {
+      "domain": "dev.java",
+      "keywords": [
+        "java",
+        "джава"
+      ]
+    },
+    {
+      "domain": "go.dev",
+      "keywords": [
+        "golang",
+        " go "
+      ]
+    },
+    {
+      "domain": "doc.rust-lang.org",
+      "keywords": [
+        "rust"
+      ]
+    },
+    {
+      "domain": "www.typescriptlang.org",
+      "keywords": [
+        "typescript"
+      ]
+    },
+    {
+      "domain": "nodejs.org",
+      "keywords": [
+        "node.js",
+        "nodejs",
+        "javascript",
+        "backend"
+      ]
+    },
+    {
+      "domain": "learn.javascript.ru",
+      "keywords": [
+        "javascript",
+        "js",
+        "веб",
+        "фронтенд"
+      ]
+    },
+    {
+      "domain": "www.w3.org",
+      "keywords": [
+        "html",
+        "css",
+        "веб",
+        "сайт",
+        "доступност"
+      ]
+    },
+    {
+      "domain": "docs.github.com",
+      "keywords": [
+        "git",
+        "github",
+        "контроль верси"
+      ]
+    },
+    {
+      "domain": "www.jenkins.io",
+      "keywords": [
+        "jenkins",
+        "ci/cd",
+        "ci",
+        "конвейер"
+      ]
+    },
+    {
+      "domain": "nginx.org",
+      "keywords": [
+        "nginx",
+        "веб-сервер",
+        "балансир"
+      ]
+    },
+    {
+      "domain": "man7.org",
+      "keywords": [
+        "linux",
+        "bash",
+        "командн",
+        "shell"
+      ]
+    },
+    {
+      "domain": "wiki.archlinux.org",
+      "keywords": [
+        "linux",
+        "systemd",
+        "администрир"
+      ]
+    },
+    {
+      "domain": "www.selenium.dev",
+      "keywords": [
+        "selenium",
+        "автотест",
+        "автоматизац тестир",
+        "ui-тест"
+      ]
+    },
+    {
+      "domain": "playwright.dev",
+      "keywords": [
+        "playwright",
+        "автотест",
+        "e2e"
+      ]
+    },
+    {
+      "domain": "www.istqb.org",
+      "keywords": [
+        "тестирован",
+        "тест-дизайн",
+        "qa",
+        "тестировщ"
+      ]
+    },
+    {
+      "domain": "www.rstqb.org",
+      "keywords": [
+        "тестирован",
+        "тест-дизайн",
+        "тестировщ"
+      ]
+    },
+    {
+      "domain": "scrumguides.org",
+      "keywords": [
+        "scrum",
+        "скрам",
+        "agile",
+        "гибк"
+      ]
+    },
+    {
+      "domain": "agilemanifesto.org",
+      "keywords": [
+        "agile",
+        "гибк",
+        "манифест"
+      ]
+    },
+    {
+      "domain": "www.postgresql.org",
+      "keywords": [
+        "postgres",
+        "sql",
+        "баз данных",
+        "субд"
+      ]
+    },
+    {
+      "domain": "dev.mysql.com",
+      "keywords": [
+        "mysql",
+        "sql",
+        "субд"
+      ]
+    },
+    {
+      "domain": "clickhouse.com",
+      "keywords": [
+        "clickhouse",
+        "olap",
+        "аналитическ субд"
+      ]
+    },
+    {
+      "domain": "redis.io",
+      "keywords": [
+        "redis",
+        "кэш"
+      ]
+    },
+    {
+      "domain": "kafka.apache.org",
+      "keywords": [
+        "kafka",
+        "очеред",
+        "потоков"
+      ]
+    },
+    {
+      "domain": "spark.apache.org",
+      "keywords": [
+        "spark",
+        "больших данных",
+        "big data"
+      ]
+    },
+    {
+      "domain": "airflow.apache.org",
+      "keywords": [
+        "airflow",
+        "etl",
+        "оркестрац"
+      ]
+    },
+    {
+      "domain": "plotly.com",
+      "keywords": [
+        "plotly",
+        "визуализац",
+        "дашборд"
+      ]
+    },
+    {
+      "domain": "docs.scipy.org",
+      "keywords": [
+        "scipy",
+        "статистик",
+        "гипотез"
+      ]
+    },
+    {
+      "domain": "www.statsmodels.org",
+      "keywords": [
+        "statsmodels",
+        "статистик",
+        "регресс"
+      ]
+    },
+    {
+      "domain": "huggingface.co",
+      "keywords": [
+        "transformers",
+        "нейросет",
+        "llm",
+        "nlp"
+      ]
+    },
+    {
+      "domain": "developers.sber.ru",
+      "keywords": [
+        "gigachat",
+        "гигачат",
+        "нейросет",
+        "ии",
+        "искусственн"
+      ]
+    },
+    {
+      "domain": "alice.yandex.ru",
+      "keywords": [
+        "алиса",
+        "yandexgpt",
+        "нейросет"
+      ]
+    },
+    {
+      "domain": "shedevrum.ai",
+      "keywords": [
+        "шедеврум",
+        "генерац изображен"
+      ]
+    },
+    {
+      "domain": "fusionbrain.ai",
+      "keywords": [
+        "kandinsky",
+        "кандинск",
+        "генерац изображен"
+      ]
+    },
+    {
+      "domain": "bdu.fstec.ru",
+      "keywords": [
+        "угроз",
+        "уязвим",
+        "безопасност",
+        "иб"
+      ]
+    },
+    {
+      "domain": "fstec.ru",
+      "keywords": [
+        "защит информац",
+        "безопасност",
+        "иб",
+        "кии"
+      ]
+    },
+    {
+      "domain": "cert.gov.ru",
+      "keywords": [
+        "инцидент",
+        "безопасност",
+        "иб"
+      ]
+    },
+    {
+      "domain": "postgrespro.ru",
+      "keywords": [
+        "postgres",
+        "postgresql",
+        "sql",
+        "субд",
+        "баз данных"
+      ]
+    },
+    {
+      "domain": "developer.mozilla.org",
+      "keywords": [
+        "html",
+        "css",
+        "javascript",
+        "веб",
+        "сайт",
+        "вёрстк",
+        "верстк"
+      ]
+    },
+    {
+      "domain": "docs.python.org",
+      "keywords": [
+        "python",
+        "питон",
+        "пайтон"
+      ]
+    }
+  ],
+  "norms": [
+    "pravo.gov.ru",
+    "publication.pravo.gov.ru",
+    "consultant.ru",
+    "garant.ru",
+    "profstandart.rosmintrud.ru",
+    "edu.gov.ru",
+    "minobrnauki.gov.ru",
+    "fstec.ru"
+  ],
+  "books": [
+    "search.rsl.ru",
+    "rsl.ru",
+    "elibrary.ru",
+    "nlr.ru",
+    "urait.ru",
+    "znanium.ru",
+    "piter.com",
+    "dmkpress.com",
+    "bhv.ru",
+    "eksmo.ru",
+    "alpinabook.ru",
+    "dialektika.com",
+    "mann-ivanov-ferber.ru",
+    "labirint.ru",
+    "chitai-gorod.ru"
+  ],
+  "api": {
+    "_price_about": "Только отложенный поиск: консервативная дневная оценка 30,5 ₽ / 1000 запросов. Фактические списания смотрите в Yandex Cloud.",
+    "daily_limit_rub": 20,
+    "groups_on_page": 10,
+    "max_passages": 3,
+    "max_sites_per_query": 8,
+    "timeout_sec": 20,
+    "endpoint_sync": "https://searchapi.api.cloud.yandex.net/v2/web/search",
+    "price_sync_rub": 0.488,
+    "price_about": "Conservative daytime estimate, VAT included; cache and curated sources first. Not actual cloud billing."
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "_about": "Литература из каталога РГБ (app/library.py): минимумы по образцам АЦР, свежесть изданий, лимиты запросов к каталогу",
+  "min_main": 4,
+  "min_extra": 3,
+  "min_internet": 5,
+  "years_back": 8,
+  "max_candidates": 16,
+  "max_queries": 6,
+  "min_pages": 60,
+  "cache_days": 30,
+  "timeout_sec": 10,
+  "pause_sec": 1.0
+}

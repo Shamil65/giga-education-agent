@@ -1,0 +1,494 @@
+{
+ "_about": "Официальная документация для каталога материалов (scripts/build_docs_index.py → docs_index.json). directions — слова в запросе или темах, при которых сайт подходит программе; toc — страницы оглавлений; prefix — какие ссылки брать; depth — сколько уровней оглавлений раскрывать",
+ "sites": [
+  {
+   "id": "python",
+   "name": "Документация Python",
+   "directions": [
+    "python",
+    "питон"
+   ],
+   "toc": [
+    "https://docs.python.org/3/tutorial/index.html",
+    "https://docs.python.org/3/library/index.html",
+    "https://docs.python.org/3/howto/index.html"
+   ],
+   "prefix": "https://docs.python.org/3/",
+   "depth": 0
+  },
+  {
+   "id": "pandas",
+   "name": "Документация pandas",
+   "directions": [
+    "pandas",
+    "анализ данных",
+    "датафрейм"
+   ],
+   "toc": [
+    "https://pandas.pydata.org/docs/user_guide/index.html",
+    "https://pandas.pydata.org/docs/getting_started/intro_tutorials/index.html"
+   ],
+   "prefix": "https://pandas.pydata.org/docs/",
+   "depth": 0
+  },
+  {
+   "id": "numpy",
+   "name": "Документация NumPy",
+   "directions": [
+    "numpy",
+    "анализ данных",
+    "машинн"
+   ],
+   "toc": [
+    "https://numpy.org/doc/stable/user/index.html"
+   ],
+   "prefix": "https://numpy.org/doc/stable/",
+   "depth": 1
+  },
+  {
+   "id": "matplotlib",
+   "name": "Документация Matplotlib",
+   "directions": [
+    "визуализ",
+    "matplotlib",
+    "график"
+   ],
+   "toc": [
+    "https://matplotlib.org/stable/users/index.html",
+    "https://matplotlib.org/stable/tutorials/index.html"
+   ],
+   "prefix": "https://matplotlib.org/stable/",
+   "depth": 0
+  },
+  {
+   "id": "sklearn",
+   "name": "Документация scikit-learn",
+   "directions": [
+    "машинн",
+    "scikit",
+    "sklearn",
+    "ml",
+    "классификац",
+    "регресс"
+   ],
+   "toc": [
+    "https://scikit-learn.org/stable/user_guide.html"
+   ],
+   "prefix": "https://scikit-learn.org/stable/",
+   "depth": 0
+  },
+  {
+   "id": "postgres",
+   "name": "Документация PostgreSQL",
+   "directions": [
+    "postgres",
+    "sql",
+    "баз данных",
+    "бд",
+    "субд"
+   ],
+   "toc": [
+    "https://www.postgresql.org/docs/current/index.html"
+   ],
+   "prefix": "https://www.postgresql.org/docs/current/",
+   "depth": 1
+  },
+  {
+   "id": "sqlite",
+   "name": "Документация SQLite",
+   "directions": [
+    "sqlite"
+   ],
+   "toc": [
+    "https://www.sqlite.org/docs.html"
+   ],
+   "prefix": "https://www.sqlite.org/",
+   "depth": 0
+  },
+  {
+   "id": "docker",
+   "name": "Документация Docker",
+   "directions": [
+    "docker",
+    "контейнер",
+    "devops"
+   ],
+   "toc": [
+    "https://docs.docker.com/get-started/",
+    "https://docs.docker.com/engine/",
+    "https://docs.docker.com/compose/"
+   ],
+   "prefix": "https://docs.docker.com/",
+   "depth": 0
+  },
+  {
+   "id": "k8s",
+   "name": "Документация Kubernetes (на русском)",
+   "directions": [
+    "kubernetes",
+    "k8s",
+    "оркестрац",
+    "devops",
+    "контейнер"
+   ],
+   "toc": [
+    "https://kubernetes.io/ru/docs/concepts/",
+    "https://kubernetes.io/ru/docs/tutorials/"
+   ],
+   "prefix": "https://kubernetes.io/ru/docs/",
+   "depth": 0
+  },
+  {
+   "id": "git",
+   "name": "Pro Git (официальная книга Git, на русском)",
+   "directions": [
+    "git",
+    "версий",
+    "devops",
+    "ci/cd",
+    "разработ"
+   ],
+   "toc": [
+    "https://git-scm.com/book/ru/v2"
+   ],
+   "prefix": "https://git-scm.com/book/ru/v2/",
+   "depth": 0
+  },
+  {
+   "id": "nginx",
+   "name": "Документация nginx (на русском)",
+   "directions": [
+    "nginx",
+    "веб-сервер",
+    "devops",
+    "linux"
+   ],
+   "toc": [
+    "https://nginx.org/ru/docs/"
+   ],
+   "prefix": "https://nginx.org/ru/docs/",
+   "depth": 0
+  },
+  {
+   "id": "ubuntu",
+   "name": "Документация Ubuntu Server",
+   "directions": [
+    "linux",
+    "администрир",
+    "сервер",
+    "devops"
+   ],
+   "toc": [
+    "https://ubuntu.com/server/docs/"
+   ],
+   "prefix": "https://ubuntu.com/server/docs/",
+   "depth": 1
+  },
+  {
+   "id": "astra",
+   "name": "Справочный центр Astra Linux",
+   "directions": [
+    "linux",
+    "astra",
+    "администрир"
+   ],
+   "toc": [
+    "https://wiki.astralinux.ru/"
+   ],
+   "prefix": "https://wiki.astralinux.ru/",
+   "depth": 0
+  },
+  {
+   "id": "ansible",
+   "name": "Документация Ansible",
+   "directions": [
+    "ansible",
+    "инфраструктур",
+    "iac",
+    "devops",
+    "конфигурац"
+   ],
+   "toc": [
+    "https://docs.ansible.com/projects/ansible/latest/getting_started/index.html",
+    "https://docs.ansible.com/projects/ansible/latest/playbook_guide/index.html"
+   ],
+   "prefix": "https://docs.ansible.com/projects/ansible/latest/",
+   "depth": 0
+  },
+  {
+   "id": "opentofu",
+   "name": "Документация OpenTofu (Terraform-совместимая)",
+   "directions": [
+    "terraform",
+    "opentofu",
+    "инфраструктур",
+    "iac",
+    "devops"
+   ],
+   "toc": [
+    "https://opentofu.org/docs/"
+   ],
+   "prefix": "https://opentofu.org/docs/",
+   "depth": 1
+  },
+  {
+   "id": "prometheus",
+   "name": "Документация Prometheus",
+   "directions": [
+    "мониторинг",
+    "prometheus",
+    "devops",
+    "наблюдаем"
+   ],
+   "toc": [
+    "https://prometheus.io/docs/introduction/overview/"
+   ],
+   "prefix": "https://prometheus.io/docs/",
+   "depth": 0
+  },
+  {
+   "id": "grafana",
+   "name": "Документация Grafana",
+   "directions": [
+    "мониторинг",
+    "grafana",
+    "devops"
+   ],
+   "toc": [
+    "https://grafana.com/docs/grafana/latest/"
+   ],
+   "prefix": "https://grafana.com/docs/grafana/latest/",
+   "depth": 0
+  },
+  {
+   "id": "gitlab",
+   "name": "Документация GitLab CI/CD",
+   "directions": [
+    "ci/cd",
+    "ci",
+    "cd",
+    "gitlab",
+    "devops",
+    "конвейер"
+   ],
+   "toc": [
+    "https://docs.gitlab.com/ci/"
+   ],
+   "prefix": "https://docs.gitlab.com/ci/",
+   "depth": 0
+  },
+  {
+   "id": "jenkins",
+   "name": "Документация Jenkins",
+   "directions": [
+    "jenkins",
+    "ci/cd",
+    "devops"
+   ],
+   "toc": [
+    "https://www.jenkins.io/doc/book/"
+   ],
+   "prefix": "https://www.jenkins.io/doc/book/",
+   "depth": 0
+  },
+  {
+   "id": "django",
+   "name": "Документация Django",
+   "directions": [
+    "django",
+    "веб",
+    "backend",
+    "бэкенд"
+   ],
+   "toc": [
+    "https://docs.djangoproject.com/en/5.2/contents/"
+   ],
+   "prefix": "https://docs.djangoproject.com/en/5.2/",
+   "depth": 0
+  },
+  {
+   "id": "fastapi",
+   "name": "Документация FastAPI",
+   "directions": [
+    "fastapi",
+    "api",
+    "backend",
+    "бэкенд"
+   ],
+   "toc": [
+    "https://fastapi.tiangolo.com/tutorial/"
+   ],
+   "prefix": "https://fastapi.tiangolo.com/",
+   "depth": 0
+  },
+  {
+   "id": "mdn_js",
+   "name": "MDN Web Docs: JavaScript (на русском)",
+   "directions": [
+    "javascript",
+    "js",
+    "веб",
+    "фронтенд",
+    "frontend",
+    "вёрстк",
+    "верстк"
+   ],
+   "toc": [
+    "https://developer.mozilla.org/ru/docs/Web/JavaScript/Guide",
+    "https://developer.mozilla.org/ru/docs/Learn_web_development"
+   ],
+   "prefix": "https://developer.mozilla.org/ru/docs/",
+   "depth": 0
+  },
+  {
+   "id": "mdn_html",
+   "name": "MDN Web Docs: HTML и CSS (на русском)",
+   "directions": [
+    "html",
+    "css",
+    "вёрстк",
+    "верстк",
+    "веб",
+    "сайт",
+    "фронтенд"
+   ],
+   "toc": [
+    "https://developer.mozilla.org/ru/docs/Web/HTML",
+    "https://developer.mozilla.org/ru/docs/Web/CSS"
+   ],
+   "prefix": "https://developer.mozilla.org/ru/docs/",
+   "depth": 0
+  },
+  {
+   "id": "go",
+   "name": "Документация Go",
+   "directions": [
+    "golang",
+    "go "
+   ],
+   "toc": [
+    "https://go.dev/doc/"
+   ],
+   "prefix": "https://go.dev/",
+   "depth": 0
+  },
+  {
+   "id": "csharp",
+   "name": "Документация C# (Microsoft Learn, на русском)",
+   "directions": [
+    "c#",
+    "csharp",
+    ".net",
+    "дотнет"
+   ],
+   "toc": [
+    "https://learn.microsoft.com/ru-ru/dotnet/csharp/"
+   ],
+   "prefix": "https://learn.microsoft.com/ru-ru/dotnet/csharp/",
+   "depth": 0
+  },
+  {
+   "id": "java",
+   "name": "Документация Java (dev.java)",
+   "directions": [
+    "java "
+   ],
+   "toc": [
+    "https://dev.java/learn/"
+   ],
+   "prefix": "https://dev.java/learn/",
+   "depth": 0
+  },
+  {
+   "id": "pytest",
+   "name": "Документация pytest",
+   "directions": [
+    "тестирован",
+    "pytest",
+    "qa",
+    "автотест"
+   ],
+   "toc": [
+    "https://docs.pytest.org/en/stable/contents.html"
+   ],
+   "prefix": "https://docs.pytest.org/en/stable/",
+   "depth": 0
+  },
+  {
+   "id": "selenium",
+   "name": "Документация Selenium",
+   "directions": [
+    "тестирован",
+    "selenium",
+    "автотест",
+    "qa"
+   ],
+   "toc": [
+    "https://www.selenium.dev/documentation/"
+   ],
+   "prefix": "https://www.selenium.dev/documentation/",
+   "depth": 0
+  },
+  {
+   "id": "owasp",
+   "name": "OWASP Top 10",
+   "directions": [
+    "безопасн",
+    "owasp",
+    "уязвим",
+    "кибер"
+   ],
+   "toc": [
+    "https://owasp.org/Top10/2021/"
+   ],
+   "prefix": "https://owasp.org/Top10/",
+   "depth": 0
+  },
+  {
+   "id": "kali",
+   "name": "Документация Kali Linux",
+   "directions": [
+    "кибер",
+    "безопасн",
+    "пентест",
+    "kali"
+   ],
+   "toc": [
+    "https://www.kali.org/docs/"
+   ],
+   "prefix": "https://www.kali.org/docs/",
+   "depth": 0
+  },
+  {
+   "id": "gigachat",
+   "name": "Документация GigaChat API",
+   "directions": [
+    "gigachat",
+    "ии",
+    "нейросет",
+    "llm",
+    "искусствен"
+   ],
+   "toc": [
+    "https://developers.sber.ru/docs/ru/gigachat/overview"
+   ],
+   "prefix": "https://developers.sber.ru/docs/ru/gigachat/",
+   "depth": 0
+  },
+  {
+   "id": "pytorch",
+   "name": "Учебники PyTorch",
+   "directions": [
+    "нейросет",
+    "pytorch",
+    "глубок",
+    "машинн"
+   ],
+   "toc": [
+    "https://docs.pytorch.org/tutorials/"
+   ],
+   "prefix": "https://docs.pytorch.org/tutorials/",
+   "depth": 0
+  }
+ ]
+}

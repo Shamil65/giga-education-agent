@@ -1,0 +1,7 @@
+{
+  "daily_limit_rub": null,
+  "demo_reserve_rub": 0,
+  "run_limit_rub": null,
+  "test_run_limit_rub": null,
+  "cache_ttl_hours": 168
+}

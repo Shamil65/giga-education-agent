@@ -1,0 +1,47 @@
+направление;тип;название;автор;издатель_или_сайт;год;url;статус
+Python;документация;The Python Tutorial (русский перевод официальной документации);Python Software Foundation;docs.python.org;;https://docs.python.org/3/tutorial/;проверить ссылку
+Python;документация;Документация Python 3;Python Software Foundation;docs.python.org;;https://docs.python.org/3/;проверить ссылку
+Python;книга;Изучаем Python;Лутц М.;Диалектика / Питер;;;проверить в РГБ: издательство, год
+Python для школьников;книга;Python для детей и родителей;Пэйн Б.;Эксмо;;;проверить в РГБ
+Python для школьников;документация;Thonny — среда для начинающих;;thonny.org;;https://thonny.org/;проверить ссылку
+Анализ данных;документация;pandas documentation;pandas development team;pandas.pydata.org;;https://pandas.pydata.org/docs/;проверить ссылку
+Анализ данных;документация;NumPy documentation;NumPy team;numpy.org;;https://numpy.org/doc/stable/;проверить ссылку
+Анализ данных;документация;Matplotlib documentation;Matplotlib team;matplotlib.org;;https://matplotlib.org/stable/;проверить ссылку
+Анализ данных;документация;seaborn documentation;Waskom M.;seaborn.pydata.org;;https://seaborn.pydata.org/;проверить ссылку
+Анализ данных;документация;Jupyter documentation;Project Jupyter;docs.jupyter.org;;https://docs.jupyter.org/;проверить ссылку
+Анализ данных;книга;Python и анализ данных;Маккинни У.;ДМК Пресс;;;проверить в РГБ: издание, год
+Статистика;книга;Практическая статистика для специалистов Data Science;Брюс П., Брюс Э.;БХВ-Петербург;;;проверить в РГБ
+SQL и базы данных;документация;PostgreSQL Documentation;PostgreSQL Global Development Group;postgresql.org;;https://www.postgresql.org/docs/;проверить ссылку
+SQL и базы данных;документация;Документация PostgreSQL на русском;Postgres Professional;postgrespro.ru;;https://postgrespro.ru/docs/postgresql;проверить ссылку
+SQL и базы данных;документация;SQLite Documentation;SQLite;sqlite.org;;https://www.sqlite.org/docs.html;проверить ссылку
+Машинное обучение;документация;scikit-learn User Guide;scikit-learn developers;scikit-learn.org;;https://scikit-learn.org/stable/user_guide.html;проверить ссылку
+Машинное обучение;документация;PyTorch documentation;PyTorch;pytorch.org;;https://pytorch.org/docs/stable/;проверить ссылку
+Машинное обучение;документация;CatBoost documentation;Яндекс;catboost.ai;;https://catboost.ai/docs/;проверить ссылку
+ИИ и LLM;документация;Документация GigaChat API;Сбер;developers.sber.ru;;https://developers.sber.ru/docs/ru/gigachat/overview;проверить ссылку
+ИИ и LLM;документация;Документация Yandex Foundation Models;Яндекс;yandex.cloud;;https://yandex.cloud/ru/docs/foundation-models/;проверить ссылку
+ИИ и LLM;документация;Документация Cloud.ru Evolution Foundation Models;Cloud.ru;cloud.ru;;https://cloud.ru/docs/;проверить ссылку
+Веб-разработка;документация;MDN Web Docs (рус.);Mozilla;developer.mozilla.org;;https://developer.mozilla.org/ru/;проверить ссылку
+Веб-разработка;документация;FastAPI documentation;Ramírez S.;fastapi.tiangolo.com;;https://fastapi.tiangolo.com/;проверить ссылку
+Веб-разработка;документация;Django documentation;Django Software Foundation;docs.djangoproject.com;;https://docs.djangoproject.com/;проверить ссылку
+Веб-разработка;документация;React documentation;Meta;react.dev;;https://react.dev/;проверить ссылку
+Git;документация;Pro Git (рус.);Chacon S., Straub B.;git-scm.com;;https://git-scm.com/book/ru/v2;проверить ссылку
+Linux;документация;Ubuntu Server documentation;Canonical;ubuntu.com;;https://ubuntu.com/server/docs;проверить ссылку
+Linux;книга;Linux. Командная строка. Лучшие практики;Шоттс У.;Питер;;;проверить в РГБ
+Сети;книга;Компьютерные сети. Принципы, технологии, протоколы;Олифер В., Олифер Н.;Питер;;;проверить в РГБ: издание, год
+DevOps;документация;Docker documentation;Docker Inc.;docs.docker.com;;https://docs.docker.com/;проверить ссылку
+DevOps;документация;Kubernetes documentation (рус.);CNCF;kubernetes.io;;https://kubernetes.io/ru/docs/;проверить ссылку
+DevOps;документация;Ansible documentation;Red Hat;docs.ansible.com;;https://docs.ansible.com/;проверить ссылку
+DevOps;документация;Terraform documentation;HashiCorp;developer.hashicorp.com;;https://developer.hashicorp.com/terraform/docs;проверить ссылку
+DevOps;документация;GitLab CI/CD documentation;GitLab;docs.gitlab.com;;https://docs.gitlab.com/ee/ci/;проверить ссылку
+DevOps;документация;Prometheus documentation;Prometheus Authors;prometheus.io;;https://prometheus.io/docs/;проверить ссылку
+DevOps;документация;Grafana documentation;Grafana Labs;grafana.com;;https://grafana.com/docs/grafana/latest/;проверить ссылку
+Информационная безопасность;документация;Банк данных угроз безопасности информации;ФСТЭК России;bdu.fstec.ru;;https://bdu.fstec.ru/;проверить ссылку
+Информационная безопасность;документация;OWASP Top Ten;OWASP Foundation;owasp.org;;https://owasp.org/www-project-top-ten/;проверить ссылку
+Информационная безопасность;норматив;Федеральный закон «О персональных данных» 152-ФЗ;;consultant.ru;;https://www.consultant.ru/document/cons_doc_LAW_61801/;проверено 17.10.2026
+Тестирование;документация;pytest documentation;pytest-dev;docs.pytest.org;;https://docs.pytest.org/;проверить ссылку
+Бизнес- и системный анализ;стандарт;BPMN 2.0 Specification;OMG;omg.org;;https://www.omg.org/spec/BPMN/;проверить ссылку
+Бизнес- и системный анализ;стандарт;UML Specification;OMG;omg.org;;https://www.omg.org/spec/UML/;проверить ссылку
+1С;документация;Документация 1С:Предприятие (ИТС);1С;its.1c.ru;;https://its.1c.ru/;проверить ссылку
+Педагоги, учителя, образование;документация;Федеральный закон от 27.07.2006 № 152-ФЗ «О персональных данных»;;consultant.ru;;https://www.consultant.ru/document/cons_doc_LAW_61801/;проверяется при сборке
+Педагоги, учителя, образование;документация;Единое содержание общего образования (Институт стратегии развития образования);;edsoo.ru;;https://edsoo.ru/;проверяется при сборке
+ИИ и LLM, искусственный интеллект, нейросети;документация;Кодекс этики в сфере искусственного интеллекта (Альянс в сфере ИИ);;ethics.a-ai.ru;;https://ethics.a-ai.ru/;проверяется при сборке
