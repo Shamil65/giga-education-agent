@@ -33,8 +33,8 @@ CACHE = ROOT / "data" / "cache" / "rsl_cache.json"
 SITE = "https://search.rsl.ru"
 RECORD = SITE + "/ru/record/{}"
 
-DEFAULTS = {"min_main": 4, "min_extra": 3, "min_internet": 5, "years_back": 8, "max_candidates": 14,
-            "max_queries": 4, "min_pages": 60, "cache_days": 30, "timeout_sec": 10, "pause_sec": 1.0}
+DEFAULTS = {"min_main": 4, "min_extra": 3, "min_internet": 5, "years_back": 8, "max_candidates": 16,
+            "max_queries": 6, "min_pages": 60, "cache_days": 30, "timeout_sec": 10, "pause_sec": 1.0}
 
 PARSER = 2          # версия разбора выдачи: кэш с другой версией перечитывается
 _lock = threading.Lock()

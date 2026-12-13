@@ -11,6 +11,13 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 CONFIG = ROOT/'data/curated/llm_budget.json'
+DEFAULT_CONFIG = {
+    'daily_limit_rub': None,
+    'demo_reserve_rub': 0,
+    'run_limit_rub': None,
+    'test_run_limit_rub': None,
+    'cache_ttl_hours': 168,
+}
 STATE = ROOT/'logs/llm_budget_state.json'
 AUDIT = ROOT/'logs/llm_events.jsonl'
 CACHE = ROOT/'data/cache/llm_validated'
@@ -22,14 +29,28 @@ class BudgetStop(RuntimeError): pass
 
 def today(): return dt.datetime.now(MSK).date().isoformat()
 
-def config():
-    c=json.loads(CONFIG.read_text(encoding='utf-8-sig'))
-    for key in ('daily_limit_rub','demo_reserve_rub','run_limit_rub','test_run_limit_rub'):
-        if key != 'demo_reserve_rub' and c[key] is None: continue
-        if not isinstance(c[key],(int,float)) or not math.isfinite(c[key]) or c[key]<0:
+def config() -> dict:
+    try:
+        overrides = json.loads(CONFIG.read_text(encoding='utf-8-sig'))
+    except FileNotFoundError:
+        return DEFAULT_CONFIG.copy()
+    except (OSError, ValueError):
+        raise BudgetStop('Не удалось прочитать локальную конфигурацию бюджета моделей') from None
+    if not isinstance(overrides, dict):
+        raise BudgetStop('Конфигурация бюджета моделей должна быть JSON-объектом')
+
+    settings = {**DEFAULT_CONFIG, **overrides}
+    optional_limits = {'daily_limit_rub', 'run_limit_rub', 'test_run_limit_rub'}
+    for key in DEFAULT_CONFIG:
+        value = settings[key]
+        if key in optional_limits and value is None:
+            continue
+        if not isinstance(value, (int, float)) or not math.isfinite(value) or value < 0:
             raise BudgetStop('Некорректная конфигурация бюджета моделей')
-    if c['daily_limit_rub'] is not None and c['demo_reserve_rub']>c['daily_limit_rub']: raise BudgetStop('Резерв больше бюджета')
-    return c
+    daily_limit = settings['daily_limit_rub']
+    if daily_limit is not None and settings['demo_reserve_rub'] > daily_limit:
+        raise BudgetStop('Резерв больше бюджета')
+    return settings
 
 @contextlib.contextmanager
 def file_lock(path):
